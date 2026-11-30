@@ -1,0 +1,28 @@
+{
+  "input": "C:\\Users\\angga\\DOKTORAL\\04_Data-dan-eksperimen\\Kode\\mcp_equal_frequency\\teks_MAGE_10000.csv",
+  "input_sha256": "ffbc4059473268c0fd4bd72da75a857bd85f73986705d172eb036a9564df425e",
+  "detectors": [
+    "binoculars",
+    "logrank",
+    "likelihood"
+  ],
+  "alphas": [
+    0.01,
+    0.005
+  ],
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "width": 100,
+  "max_tokens": 512,
+  "n_design": 1000,
+  "n_cal": 4000,
+  "n_test_human": 2500,
+  "n_test_ai": 2500,
+  "score_convention": "larger means more AI-like",
+  "note": "Finite-sample guarantee assumes exchangeable human texts; test FPR can exceed alpha."
+}
