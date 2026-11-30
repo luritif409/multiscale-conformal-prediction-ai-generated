@@ -1,0 +1,7 @@
+-r requirements.txt
+torch>=2.1
+transformers>=4.38,<5
+accelerate>=0.25
+# Binoculars is optional: install the authors' implementation separately:
+# pip install git+https://github.com/ahans30/Binoculars.git
+
