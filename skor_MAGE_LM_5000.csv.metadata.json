@@ -1,0 +1,12 @@
+{
+  "detectors": [
+    "logrank",
+    "likelihood"
+  ],
+  "lm_model": "gpt2-xl",
+  "max_tokens": 512,
+  "device_for_lm": "cpu",
+  "score_convention": "higher means more AI-like",
+  "source_checkpoint_sha256": "d7b873f00e0b2c42f4bf73a5a32a9153224b2bdfd3b6d822a21af3229cd39a06",
+  "source_input_sha256": "c173cccf0f20b2a1c74027b4327c8f406387b5d968216253348e70d342b403b9"
+}
