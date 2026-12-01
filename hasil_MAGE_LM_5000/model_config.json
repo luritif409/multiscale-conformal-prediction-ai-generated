@@ -1,0 +1,5 @@
+{
+  "lm_model": "gpt2-xl",
+  "max_tokens": 512,
+  "detectors": ["logrank", "likelihood"]
+}
