@@ -1,0 +1,5 @@
+id,text,label,split,score_likelihood,length_likelihood,score_logrank,length_logrank
+363,Nice to have walking distance from home.,human,design,-3.933546543121338,8,-2.0097503662109375,8
+943,see a shot of the whole orchestra.,human,design,-4.819057941436768,8,-3.0596771240234375,8
+179,stops and sets the violin to his side.,human,design,-4.943474769592285,10,-3.045050859451294,10
+205,then lifts it over his head before dropping it.,human,design,-3.3536839485168457,10,-1.9143280982971191,10

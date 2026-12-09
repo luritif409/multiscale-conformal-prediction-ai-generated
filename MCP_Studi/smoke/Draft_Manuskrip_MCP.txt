@@ -1,0 +1,286 @@
+===== PAGE 1 =====
+1 
+Kalibrasi Konformal Multiskala untuk Deteksi Teks AI 
+dengan Kelompok Panjang dan Anggaran Token Adaptif  
+[Nama penulis] | [Afiliasi] | [Surel penulis korespondensi] 
+Abstrak 
+Pengelompokan panjang pada kalibrasi konformal dapat memisahkan distribusi skor teks pendek 
+dan panjang. Pada target positif palsu yang ketat, kelompok kecil dapat menghasilkan ambang 
+tak hingga. Studi ini menguji lebar tetap 75, 100, dan 150 token, enam kelompok kuantil, serta 
+anggaran prefiks yang tumbuh sublinear untuk likelihood dan log-rank GPT-2 XL. Panjang 
+pengelompokan dibatasi 512 token dan dipertahankan ketika anggaran skor berubah. Protokol 
+yang telah dibekukan diuji pada 2.500 dokumen terpisah dari benchmark yang sama. Bagian uji 
+memuat 1.250 teks manusia dan 1.250 teks buatan model. Kelompok kuantil terkecil memuat 
+311 teks kalibrasi sehingga semua ambang berhingga pada kedua target. Kuantil dengan skor 
+penuh menaikkan TPR dengan FPR tetap atau lebih rendah dari baseline untuk kedua predictor. 
+Prefiks mengurangi target skor sebesar 33,57% dan menurunkan TPR pada semua perbandingan 
+sekelompok. Pada target 1,00%, Log-rank dengan interval 150 token mencapai TPR tertinggi di 
+antara konfigurasi yang memenuhi target, yaitu 22,08% dengan FPR 0,96%. Pada target 0,50%, 
+Log-rank dengan enam kelompok kuantil mencapai TPR tertinggi di antara konfigurasi yang 
+memenuhi target, yaitu 15,76% dengan FPR 0,32%. Perbedaan komposisi sumber teks manusia 
+membatasi inferensi tentang kontrol FPR pada populasi lain. 
+Kata kunci deteksi teks AI, kalibrasi konformal, kuantil panjang, anggaran token 
+Pendahuluan 
+Pada deteksi teks buatan model, kesalahan menandai tulisan manusia sebagai AI membuat 
+pemilihan ambang sama pentingnya dengan pemilihan detektor. Zhu dkk. [1] mengusulkan 
+Multiscaled Conformal Prediction (MCP), yang mengalibrasi ambang secara terpisah menurut 
+panjang. Lebar kelompok tetap mudah diterapkan, tetapi kelompok langka dapat kehabisan 
+sampel untuk memperkirakan ekor distribusi pada target yang ketat. 
+Studi ini menggunakan Machine-generated Text Detection in the Wild (MAGE) [2] untuk 
+menilai dua perubahan. Kelompok kuantil mengubah jumlah dan sebaran teks manusia yang 
+menentukan ambang per kelompok. Prefiks adaptif mengubah banyaknya token berurutan yang 
+menyumbang pada skor. Menahan salah satu komponen tetap memungkinkan efek komponen 
+lain dibandingkan pada teks, model dasar, dan α yang sama. 
+Studi terkait 
+Mitchell dkk. [3, §2 dan §5] membandingkan log-probabilitas teks dengan detektor berbasis 
+kurvatur, sedangkan Su dkk. [4, §2] menjelaskan statistik log-rank dan memakainya dalam 
+detektor yang berbeda. Studi ini menguji masing-masing statistik sebagai predictor tunggal dari 
+===== PAGE 2 =====
+2 
+GPT-2 XL [5]. MCP memanfaatkan skor dengan orientasi yang konsisten dan menangani 
+perbedaan ambang sepanjang rentang panjang [1, §3]. 
+Zhu dkk. [1, Tabel 2, hlm. 12303] melaporkan TPR/F1 RealDet pada target 0,5% sebesar 
+52,60%/68,67% untuk likelihood dan 58,28%/73,36% untuk log-rank. Tabel 2 menampilkan 
+Fast-DetectGPT dan Binoculars untuk MAGE, sedangkan Lampiran H, Tabel 10, menampilkan 
+juga likelihood dan log-rank untuk MAGE, masing-masing 35,44%/52,21% dan 44,60%/61,53% 
+pada target tersebut. Perbedaan set evaluasi, ukuran kalibrasi dan protokol membuat angka paper 
+berguna sebagai konteks. Ambang Vanilla di Tabel 2 dipilih menggunakan set uji. 
+Metode 
+Panjang teks dan anggaran skor 
+Tokenizer GPT-2 membaca teks dari awal tanpa token khusus. Panjang kelompok L adalah 
+jumlah token setelah pemotongan kanan pada 512. Scoring penuh memakai m = L. Aturan 
+prefiks memakai persamaan (1), dengan konstanta 128 dipilih sebelum evaluasi sebagai panjang 
+acuan kompresi. Teks dengan 2–128 token mempertahankan semua token. Teks yang lebih 
+panjang memakai m token pertama dan m bertambah hingga 256 ketika L mencapai 512. 
+Panjang di bawah dua ditolak karena pasangan konteks–target belum terbentuk. 
+𝑚 = 𝑚𝑖𝑛(𝐿,⌈√(128𝐿)⌉) (1) 
+Panjang untuk pengelompokan selalu L. Jumlah target skor adalah m − 1 karena token pertama 
+menyediakan konteks awal. Pada run berpasangan, kedua skor dihitung dari satu forward pass 
+kausal per teks. Logit posisi yang masuk prefiks bergantung pada token sebelumnya, sehingga 
+agregasi prefiks dapat memakai keluaran posisi yang sama. Penghematan waktu inferensi 
+memerlukan forward khusus prefiks dan belum diukur. 
+Likelihood dan log-rank 
+Untuk target xₜ, zₜ(v) adalah logit token v setelah konteks x₁,…,xₜ₋₁, dan pₜ adalah probabilitas 
+softmax. Peringkat rₜ adalah satu ditambah banyaknya logit yang lebih besar dari logit target. 
+Logit seri berbagi peringkat. Kedua skor meningkat ke arah label AI. Likelihood menyatakan 
+rerata log-probabilitas target. 
+𝑆ₗᵢₖ = (∑ 𝑙𝑜𝑔 𝑝ₜ(𝑥ₜ))/(𝑚 − 1) (2) 
+𝑆ᵣₐₙₖ = −(∑ 𝑙𝑜𝑔 𝑟ₜ)/(𝑚 − 1) (3) 
+Penjumlahan pada (2) dan (3) mencakup t = 2,…,m. Paper menggunakan fungsi sigmoid berarah 
+untuk nonkonformitas [1, §3.2]. Dengan orientasi yang sudah disamakan, transformasi monoton 
+ketat mempertahankan urutan dan keputusan berbasis orde statistik. Implementasi menggunakan 
+nilai skor langsung. 
+Batas kelompok dan kalibrasi 
+Skema tetap menggunakan lebar w dan interval bilangan bulat setengah terbuka. Tepi terakhir 
+513 memasukkan semua nilai L hingga 512. Skema Q6 memakai lima titik potong berbasis 
+hitungan kumulatif desain yang mendekati kelipatan seperenam sampel. Panjang yang sama tetap 
+===== PAGE 3 =====
+3 
+satu kelompok. Jumlah enam menyamai baseline F100. Tepi Q6 yang dipakai ialah 0, 57, 103, 
+146, 214, 350, 513. 
+Pada kelompok b, ambang adalah skor manusia kalibrasi di urutan menaik k dari nᵦ contoh. Jika 
+k > nᵦ, ambang +∞ meniadakan prediksi AI pada kelompok tersebut. Keputusan positif memakai 
+perbandingan ketat pada (5). Syarat ambang berhingga nᵦ ≥ 1/α − 1 menghasilkan minimum 99 
+dan 199 observasi pada masing-masing target. 
+𝑘 = ⌈(𝑛ᵦ + 1)(1 − 𝛼)⌉ (4) 
+ŷ = 1{𝑆 > 𝑞ᵦ} (5) 
+Dengan batas dan aturan skor yang telah dibekukan, jaminan konformal membatasi peluang 
+salah tanda untuk contoh manusia baru yang exchangeable dengan kalibrasi dalam kelompok [1, 
+Lampiran B]. FPR empiris satu split turut bergantung pada sampel dan kesepadanan sumber. 
+Algoritme 
+1. Tokenisasi teks dan simpan L. 
+2. Simpan skor untuk m = L dan anggaran (1). 
+3. Bentuk batas tetap atau Q6 dari desain. 
+4. Tetapkan qᵦ dari teks kalibrasi manusia. 
+5. Bekukan konfigurasi, lalu terapkan (5) pada teks uji. 
+Rancangan eksperimen 
+Data lokal berasal dari 10.000 teks MAGE [2]. Seed 42 dipakai untuk sampel induk dan subset 
+awal 5.000 teks. Studi mempertahankan 500 manusia desain dan 2.000 manusia kalibrasi dari 
+subset tersebut. Sebanyak 2.500 teks dari bagian test induk yang tersisa (1.250 per label) 
+dipetakan sebagai holdout. Audit memadankan teks dan label dengan snapshot lokal MAGE 
+untuk seluruh 10.000 ID. Tidak ada duplikat teks persis di data induk setelah spasi tepi dihapus. 
+ID prompt atau pasangan sumber tidak tersedia dalam data lokal. 
+Keluaran arsip dan laporan terdahulu memperlihatkan bahwa 2.500 ID uji pada subset awal telah 
+digunakan untuk membandingkan kelompok panjang. Hasilnya dipertahankan sebagai analisis 
+eksplorasi. Audit artefak yang diperiksa tidak menemukan evaluasi terdahulu pada ID holdout. 
+Desain dan kalibrasi memakai train sumber MAGE, sedangkan kedua kohort evaluasi memakai 
+test sumber MAGE. 
+F75, F100, dan F150 mengubah lebar kelompok dengan skor penuh yang sama. Q6 mengganti 
+interval tetap dengan kuantil desain. P+F100 dan P+Q6 menambahkan penskoran prefiks dengan 
+kelompok yang sama seperti pembandingnya. Matriks protokol dikunci sebelum evaluasi 
+holdout. Metrik dihitung pada satu pembagian dan seed 42, tanpa estimasi variasi antar-seed. 
+Scoring holdout memakai snapshot GPT-2 XL yang dikunci dan PyTorch CUDA (float16). Skor 
+penuh dan skor prefiks dihitung dengan runtime dan bobot yang sama untuk desain, kalibrasi, 
+dan holdout. Ambang dibekukan dari kalibrasi sebelum penskoran holdout. Cache skor CPU asli 
+digunakan kembali untuk perbandingan eksplorasi kelompok panjang. 
+===== PAGE 4 =====
+4 
+AI adalah label positif. FPR = FP/(FP + TN), TPR = TP/(TP + FN), dan F1 = 2TP/(2TP + FP + 
+FN). Perubahan FPR dan TPR dihitung dalam poin persentase terhadap F100 yang sesuai pada 
+predictor dan α yang sama. Konfigurasi memenuhi target secara empiris apabila FPR uji ≤ α. 
+Tabel 1. Kesesuaian dengan Zhu dkk. [1] 
+Komponen Bukti di paper Implementasi lokal 
+Data manusia 
+dan data uji 
+§3.1, hlm. 12300 dan §5.1, hlm. 
+12302. Paper memakai 5.000 teks 
+manusia untuk kalibrasi dan 2.500 
+teks per label untuk uji. 
+Manusia train MAGE untuk desain dan kalibrasi. 
+Manusia dan AI test MAGE untuk evaluasi. Desain 
+menggunakan 500 teks dan kalibrasi 2.000. (siapkan-
+mage.py, mcpstudy/data.py, study.py). 
+Orientasi skor §3.2, pers. (5) dan §5.1, hlm. 12300, 
+12303. Sigmoid berarah dan GPT‑2 
+XL untuk detektor statistik yang 
+dibahas. 
+Rerata log-probabilitas dan negatif rerata log-rank 
+berorientasi ke AI. Urutan skor dipakai langsung. 
+(mcpstudy/scoring.py::score_lm, study.py::score). 
+Kelompok 
+panjang 
+§3.3, pers. (6)–(7), hlm. 12300–
+12301, dan Lamp. F, hlm. 12313. 
+Lebar tetap utama 100 token. 
+Panjang dibatasi 512 token. Kode meliputi sisa 
+interval dengan batas akhir 513. Q6 mempelajari batas 
+dari panjang pada desain. 
+(mcpstudy/calibration.py::fixed_bins, balanced_bins). 
+Ambang dan 
+keputusan 
+§2, pers. (1), §3.3–3.4, Algoritme 1 
+dan Lamp. B, hlm. 12299, 12301, 
+12310–12311. 
+Urutan atas per kelompok dan keputusan ketat skor > 
+ambang. Ambang +∞ jika orde tidak tersedia 
+merupakan keputusan implementasi lokal. 
+(mcpstudy/calibration.py::conformal_threshold, 
+predict). 
+Target dan tolok 
+ukur 
+§5.1–5.3 dan Tabel 2, hlm. 12302–
+12303, serta Lamp. H, Tabel 10, 
+hlm. 12316. 
+α 1% dan 0,5% dari enam nilai paper. FPR diukur 
+pada data uji. F100 dengan scoring penuh adalah 
+baseline lokal. (mcpstudy/pipeline.py::_metrics, 
+study.py::evaluate). 
+Hasil 
+Keenam kelompok Q6 mempunyai ambang berhingga. Jumlah teks manusia terkecil per 
+kelompok pada F75, F100, F150, dan Q6 berturut-turut adalah 70, 87, 187, dan 311. Jumlah 
+ambang tak hingga pada target 1% adalah 1, 1, 0, dan 0. Pada target 0,5%, jumlahnya 2, 2, 1, dan 
+0. Penskoran prefiks memakai kelompok yang sama, sehingga jumlah sampel per kelompok 
+tetap. 
+Anggaran adaptif mengubah jumlah target skor pada 1.330 dari 2.500 dokumen holdout dan 
+mengurangi total target yang diagregasi sebesar 33,57%. 
+Likelihood. Pada α 1,00%, F100 mencatat FPR 0,96% dan TPR 18,08%. Q6 mencatat FPR 
+0,72% dan TPR 21,28% (ΔFPR -0,24 pp dan ΔTPR +3,20 pp). Pada α 0,50%, F100 mencatat 
+FPR 0,32% dan TPR 7,76%. Q6 mencatat FPR 0,24% dan TPR 9,20% (ΔFPR -0,08 pp dan 
+ΔTPR +1,44 pp). 
+Log-rank. Pada α 1,00%, F100 mencatat FPR 0,88% dan TPR 19,76%. Q6 mencatat FPR 0,88% 
+dan TPR 21,68% (ΔFPR 0,00 pp dan ΔTPR +1,92 pp). Pada α 0,50%, F100 mencatat FPR 
+0,32% dan TPR 12,72%. Q6 mencatat FPR 0,32% dan TPR 15,76% (ΔFPR 0,00 pp dan ΔTPR 
++3,04 pp). 
+===== PAGE 5 =====
+5 
+Pada α 1,00%, perubahan dari prefiks dengan pengelompokan yang sama (ΔFPR, ΔTPR dalam 
+pp) ialah likelihood F100 ke P+F100 (-0,48, -4,16), likelihood Q6 ke P+Q6 (+0,08, -3,44), log-
+rank F100 ke P+F100 (-0,40, -4,40), log-rank Q6 ke P+Q6 (-0,32, -3,68). 
+Pada α 0,50%, perubahan dari prefiks dengan pengelompokan yang sama (ΔFPR, ΔTPR dalam 
+pp) ialah likelihood F100 ke P+F100 (-0,16, -2,56), likelihood Q6 ke P+Q6 (-0,08, -3,92), log-
+rank F100 ke P+F100 (0,00, -6,64), log-rank Q6 ke P+Q6 (0,00, -9,68). 
+Pada target 1,00%, Log-rank dengan interval 150 token mencapai TPR tertinggi di antara 
+konfigurasi yang memenuhi target, yaitu 22,08% dengan FPR 0,96%. Pada target 0,50%, Log-
+rank dengan enam kelompok kuantil mencapai TPR tertinggi di antara konfigurasi yang 
+memenuhi target, yaitu 15,76% dengan FPR 0,32%. 
+Tabel 2. Hasil per konfigurasi pada holdout. Setiap baris memuat 1.250 manusia dan 1.250 AI.  
+Skor α % Metode TP FP TN FN FPR % TPR % F1 % ΔFPR pp ΔTPR pp 
+Lik. 1,00 F75 227 10 1240 1023 0,80 18,16 30,53 -0,16 +0,08 
+Lik. 1,00 F100 226 12 1238 1024 0,96 18,08 30,38 0,00 0,00 
+Lik. 1,00 F150 259 13 1237 991 1,04 20,72 34,03 +0,08 +2,64 
+Lik. 1,00 Q6 266 9 1241 984 0,72 21,28 34,89 -0,24 +3,20 
+Lik. 1,00 P+F100 174 6 1244 1076 0,48 13,92 24,34 -0,48 -4,16 
+Lik. 1,00 P+Q6 223 10 1240 1027 0,80 17,84 30,07 -0,16 -0,24 
+Lik. 0,50 F75 102 3 1247 1148 0,24 8,16 15,06 -0,08 +0,40 
+Lik. 0,50 F100 97 4 1246 1153 0,32 7,76 14,36 0,00 0,00 
+Lik. 0,50 F150 110 4 1246 1140 0,32 8,80 16,13 0,00 +1,04 
+Lik. 0,50 Q6 115 3 1247 1135 0,24 9,20 16,81 -0,08 +1,44 
+Lik. 0,50 P+F100 65 2 1248 1185 0,16 5,20 9,87 -0,16 -2,56 
+Lik. 0,50 P+Q6 66 2 1248 1184 0,16 5,28 10,02 -0,16 -2,48 
+LR 1,00 F75 258 11 1239 992 0,88 20,64 33,97 0,00 +0,88 
+LR 1,00 F100 247 11 1239 1003 0,88 19,76 32,76 0,00 0,00 
+LR 1,00 F150 276 12 1238 974 0,96 22,08 35,89 +0,08 +2,32 
+LR 1,00 Q6 271 11 1239 979 0,88 21,68 35,38 0,00 +1,92 
+LR 1,00 P+F100 192 6 1244 1058 0,48 15,36 26,52 -0,40 -4,40 
+LR 1,00 P+Q6 225 7 1243 1025 0,56 18,00 30,36 -0,32 -1,76 
+LR 0,50 F75 165 2 1248 1085 0,16 13,20 23,29 -0,16 +0,48 
+LR 0,50 F100 159 4 1246 1091 0,32 12,72 22,51 0,00 0,00 
+LR 0,50 F150 175 2 1248 1075 0,16 14,00 24,53 -0,16 +1,28 
+LR 0,50 Q6 197 4 1246 1053 0,32 15,76 27,15 0,00 +3,04 
+LR 0,50 P+F100 76 4 1246 1174 0,32 6,08 11,43 0,00 -6,64 
+LR 0,50 P+Q6 76 4 1246 1174 0,32 6,08 11,43 0,00 -6,64 
+Lik. = likelihood, LR = log-rank, P = prefiks adaptif, Δ = selisih terhadap F100 pada α dan 
+predictor yang sama. Grafik pada Gambar 1 menggunakan tabel evaluasi yang sama. 
+===== PAGE 6 =====
+6 
+ 
+Gambar 1. FPR dan TPR pada kohort analisis utama. Garis putus-putus menunjukkan target nominal. Titik 
+pada atau di kiri garis memenuhi target pada data uji. 
+Pembahasan 
+Enam kelompok kuantil mengurangi risiko kelompok langka tanpa mengurangi jumlah 
+kelompok dibanding F100. Ambang berhingga membuat suatu kelompok mampu menghasilkan 
+prediksi AI. Besar TPR dan FPR tetap dipengaruhi distribusi skor dalam kelompok. Interval 
+yang lebih rapat bisa kehilangan kemampuan mendeteksi pada panjang tertentu, sementara 
+interval yang lebar bisa mencampur distribusi skor berbeda. 
+Sebanyak 0 dari 8 konfigurasi–target yang memakai prefiks sekaligus memenuhi target FPR 
+empiris dan melampaui TPR F100 untuk predictor dan α terkait. Perubahan prefiks mengurangi 
+jumlah target yang diamati. Sinyal yang berada setelah prefiks hilang dari agregasi, sehingga 
+efeknya dapat berbeda bagi likelihood dan log-rank. 
+Sebagai pembanding historis, Q6 pada cache lama menaikkan TPR likelihood dari 9,36% 
+menjadi 10,00% pada α 0,5% dengan FPR tetap 0,40%. Untuk log-rank pada α yang sama, TPR 
+naik dari 14,00% menjadi 16,16% dan FPR turun dari 0,72% menjadi 0,64%, masih di atas 
+target. Hasil historis memakai teks uji yang telah dilihat dan skor CPU dengan presisi lama. 
+Pada holdout yang disiapkan, jarak variasi total antara komposisi kategori src teks manusia pada 
+kalibrasi dan holdout sebesar 0,4039. Perbedaan komposisi tersebut memberi alasan empiris 
+untuk meragukan kesepadanan, tetapi belum menetapkan penyebab suatu kesalahan tertentu. 
+Satu positif palsu mewakili 0,08 pp, sehingga selisih kecil perlu dibaca bersama hitungan 
+mentah. 
+Keterbatasan 
+Desain memakai satu pembagian, satu benchmark berbahasa Inggris, dan satu model skor. 
+Panjang 512 adalah fitur yang tersensor, sehingga variasi panjang di atas batas itu tidak 
+
+===== PAGE 7 =====
+7 
+dibedakan. Kesamaan prompt dan teks hampir duplikat belum dapat diaudit dari ID yang 
+tersedia. Penilaian ini mengukur hasil deteksi pada sampel referensi. Risiko kesalahan pada 
+populasi baru memerlukan data kalibrasi dan evaluasi yang sesuai dengan populasi tersebut. 
+Kesimpulan 
+Pengelompokan kuantil menghilangkan ambang tak hingga pada kalibrasi yang diuji. Pada target 
+1,00%, Log-rank dengan interval 150 token mencapai TPR tertinggi di antara konfigurasi yang 
+memenuhi target, yaitu 22,08% dengan FPR 0,96%. Pada target 0,50%, Log-rank dengan enam 
+kelompok kuantil mencapai TPR tertinggi di antara konfigurasi yang memenuhi target, yaitu 
+15,76% dengan FPR 0,32%. Skor penuh dengan kelompok kuantil menaikkan TPR pada 
+keempat perbandingan terhadap F100, dengan FPR tetap atau lebih rendah. Prefiks menurunkan 
+TPR pada setiap perbandingan sekelompok. 
+Ketersediaan data dan kode 
+Korpus sumber tersedia melalui https://huggingface.co/datasets/yaful/MAGE. Hasil lokal 
+ditelusuri melalui evaluation_holdout.csv, thresholds_frozen.csv untuk holdout atau 
+thresholds_cache.csv untuk eksplorasi, dan sample_results_holdout.csv. Protokol, ID pembagian 
+dan kode studi ada di folder MCP_Studi. 
+Referensi 
+[1] X. Zhu, Y. Ren, Y. Cao, X. Lin, F. Fang, and Y. Li, “Reliably bounding false positives: A zero-shot 
+machine-generated text detection framework via multiscaled conformal prediction,” in Proc. 63rd Annu. 
+Meeting Assoc. Comput. Linguistics, vol. 1, Vienna, Austria, 2025, pp. 12298–12319, doi: 
+10.18653/v1/2025.acl-long.601. 
+[2] Y. Li, Q. Li, L. Cui, W. Bi, Z. Wang, L. Wang, et al., “MAGE: Machine-generated text detection in 
+the wild,” in Proc. 62nd Annu. Meeting Assoc. Comput. Linguistics, vol. 1, Bangkok, Thailand, 2024, pp. 
+36–53, doi: 10.18653/v1/2024.acl-long.3. 
+[3] E. Mitchell, Y. Lee, A. Khazatsky, C. D. Manning, and C. Finn, “DetectGPT: Zero-shot machine-
+generated text detection using probability curvature,” in Proc. 40th Int. Conf. Machine Learning, 2023, 
+pp. 24950–24962. [Online]. Available: https://proceedings.mlr.press/v202/mitchell23a.html 
+[4] J. Su, T. Zhuo, D. Wang, and P. Nakov, “DetectLLM: Leveraging log rank information for zero-shot 
+detection of machine-generated text,” in Findings Assoc. Comput. Linguistics: EMNLP, Singapore, 2023, 
+pp. 12395–12412, doi: 10.18653/v1/2023.findings-emnlp.827. 
+[5] A. Radford, J. Wu, R. Child, D. Luan, D. Amodei, and I. Sutskever, “Language models are 
+unsupervised multitask learners,” OpenAI, 2019. [Online]. Available: https://cdn.openai.com/better-
+language-models/language_models_are_unsupervised_multitask_learners.pdf 

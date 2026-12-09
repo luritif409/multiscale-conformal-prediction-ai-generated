@@ -1,0 +1,4 @@
+Loaded gpt2-xl on cpu (bfloat16) in 10.7s
+design_cal: 12/12 after 66.8s
+likelihood max absolute difference from CPU cache: 0.003398
+logrank max absolute difference from CPU cache: 0.027123

@@ -1,0 +1,23 @@
+{
+  "input": "C:\\Users\\angga\\DOKTORAL\\04_Data-dan-eksperimen\\Kode\\mcp_equal_frequency\\MCP_Studi\\smoke\\input.csv",
+  "input_sha256": "e7cc681baf73b2a84e6ca4903cdb37c806aaba191f5f89221b9231fa4c87628f",
+  "detectors": [
+    "logrank",
+    "likelihood"
+  ],
+  "alphas": [
+    0.01,
+    0.005
+  ],
+  "seeds": [
+    42
+  ],
+  "width": 100,
+  "max_tokens": 512,
+  "n_design": 20,
+  "n_cal": 50,
+  "n_test_human": 30,
+  "n_test_ai": 30,
+  "score_convention": "larger means more AI-like",
+  "note": "Finite-sample guarantee assumes exchangeable human texts; test FPR can exceed alpha."
+}

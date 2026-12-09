@@ -1,0 +1,21 @@
+Synthetic check data written to MCP_Studi/smoke/input.csv
+ seed   detector   method  alpha  empty_or_infinite_bins  tp  fp  fn  tn  fpr  tpr  f1
+   42    logrank    fixed  0.010                       6   0   0  30  30  0.0  0.0 0.0
+   42    logrank balanced  0.010                       6   0   0  30  30  0.0  0.0 0.0
+   42    logrank    fixed  0.005                       6   0   0  30  30  0.0  0.0 0.0
+   42    logrank balanced  0.005                       6   0   0  30  30  0.0  0.0 0.0
+   42 likelihood    fixed  0.010                       6   0   0  30  30  0.0  0.0 0.0
+   42 likelihood balanced  0.010                       6   0   0  30  30  0.0  0.0 0.0
+   42 likelihood    fixed  0.005                       6   0   0  30  30  0.0  0.0 0.0
+   42 likelihood balanced  0.005                       6   0   0  30  30  0.0  0.0 0.0
+Tables and charts: MCP_Studi/smoke/cli
+test_equal_lengths_stay_in_same_bin (test_pipeline.CalibrationTests.test_equal_lengths_stay_in_same_bin) ... ok
+test_finite_sample_rank_and_sparse_group (test_pipeline.CalibrationTests.test_finite_sample_rank_and_sparse_group) ... ok
+test_strict_threshold_and_sparse_infinite (test_pipeline.CalibrationTests.test_strict_threshold_and_sparse_infinite) ... ok
+test_end_to_end_outputs_for_both_methods (test_pipeline.PipelineTests.test_end_to_end_outputs_for_both_methods) ... ok
+test_reject_group_leakage (test_pipeline.PipelineTests.test_reject_group_leakage) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.235s
+
+OK

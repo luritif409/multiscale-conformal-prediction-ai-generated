@@ -1,0 +1,10 @@
+{
+  "protocol_sha256": "29db5db75d1bf25a7b3352e15a40ecc22d78af8044ec7f37f046c175cbb39985",
+  "device": "cuda",
+  "dtype": "float16",
+  "batch_size": 16,
+  "torch": "2.10.0+cu128",
+  "model": "gpt2-xl",
+  "revision": "15ea56dee5df4983c59b2538573817e1667135e2",
+  "cohort": "holdout"
+}

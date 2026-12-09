@@ -1,0 +1,17 @@
+seed,detector,method,bin,lower,upper,n_cal
+42,logrank,fixed,0,0,150,999
+42,logrank,fixed,1,150,300,546
+42,logrank,fixed,2,300,450,187
+42,logrank,fixed,3,450,513,268
+42,logrank,balanced,0,0,79,511
+42,logrank,balanced,1,79,146,463
+42,logrank,balanced,2,146,266,491
+42,logrank,balanced,3,266,513,535
+42,likelihood,fixed,0,0,150,999
+42,likelihood,fixed,1,150,300,546
+42,likelihood,fixed,2,300,450,187
+42,likelihood,fixed,3,450,513,268
+42,likelihood,balanced,0,0,79,511
+42,likelihood,balanced,1,79,146,463
+42,likelihood,balanced,2,146,266,491
+42,likelihood,balanced,3,266,513,535

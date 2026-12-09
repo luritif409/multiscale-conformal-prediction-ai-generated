@@ -1,0 +1,9 @@
+{
+  "matched_text_and_label": 10000,
+  "snapshot": "342663f0a2b775455c023f5d36a1341ff0ec5402",
+  "source_file_sha256": {
+    "train": "07b95008964d6be412aa764aa1e515d652c345305cebc522a7612c6015ba373a",
+    "test": "dcb8a8a8de1459d382ac2da5e0f1c39452e8bc47d186d7393f3ed4308f762ac7"
+  },
+  "human_source_total_variation_calibration_vs_holdout": 0.4039
+}

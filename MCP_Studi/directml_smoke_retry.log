@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\angga\DOKTORAL\04_Data-dan-eksperimen\Kode\mcp_equal_frequency\MCP_Studi\study.py", line 302, in <module>
+    score(a.cohort, a.device, a.dtype, a.batch_size, a.smoke)
+  File "C:\Users\angga\DOKTORAL\04_Data-dan-eksperimen\Kode\mcp_equal_frequency\MCP_Studi\study.py", line 103, in score
+    forward, runtime = scorer(spec["revision"], int(device.split(":")[1]))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\angga\DOKTORAL\04_Data-dan-eksperimen\Kode\mcp_equal_frequency\MCP_Studi\directml.py", line 101, in scorer
+    import onnxruntime as ort
+ModuleNotFoundError: No module named 'onnxruntime'

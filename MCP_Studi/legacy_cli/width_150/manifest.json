@@ -1,0 +1,23 @@
+{
+  "input": "C:\\Users\\angga\\DOKTORAL\\04_Data-dan-eksperimen\\Kode\\mcp_equal_frequency\\skor_MAGE_LM_5000.csv",
+  "input_sha256": "66aec15ab211d1e5539ec984419a8c5b6b44dc771f56dbd106e92489ef652226",
+  "detectors": [
+    "logrank",
+    "likelihood"
+  ],
+  "alphas": [
+    0.01,
+    0.005
+  ],
+  "seeds": [
+    42
+  ],
+  "width": 150,
+  "max_tokens": 512,
+  "n_design": 500,
+  "n_cal": 2000,
+  "n_test_human": 1250,
+  "n_test_ai": 1250,
+  "score_convention": "larger means more AI-like",
+  "note": "Finite-sample guarantee assumes exchangeable human texts; test FPR can exceed alpha."
+}

@@ -1,0 +1,50 @@
+2.10.0+cu128 True NVIDIA RTX A1000 6GB Laptop GPU
+Loaded gpt2-xl on cuda (float16, PyTorch 2.10.0+cu128) in 9.2s
+design_cal: 12/12 after 12.5s
+likelihood max absolute difference from CPU cache: 0.000568
+logrank max absolute difference from CPU cache: 0.004943
+Loaded gpt2-xl on cuda (float16, PyTorch 2.10.0+cu128) in 8.3s
+design_cal: 320/2500 after 14.2s
+design_cal: 640/2500 after 21.6s
+design_cal: 960/2500 after 33.6s
+design_cal: 1280/2500 after 49.9s
+design_cal: 1600/2500 after 71.4s
+design_cal: 1920/2500 after 100.4s
+design_cal: 2240/2500 after 145.3s
+design_cal: 2500/2500 after 193.5s
+Loaded gpt2-xl on cuda (float16, PyTorch 2.10.0+cu128) in 6.1s
+holdout: 320/2500 after 12.0s
+holdout: 640/2500 after 18.6s
+holdout: 960/2500 after 28.2s
+holdout: 1280/2500 after 43.1s
+holdout: 1600/2500 after 65.2s
+holdout: 1920/2500 after 97.4s
+holdout: 2240/2500 after 150.9s
+holdout: 2500/2500 after 199.3s
+ cohort  seed  predictor  scoring  grouping  alpha  n_test  n_human  n_ai  min_n_cal  bins  infinite_bins  tp  fp   fn   tn    fpr    tpr       f1  fpr_baseline  tpr_baseline  delta_fpr_pp  delta_tpr_pp  meets_empirical_target
+holdout    42 likelihood     full   fixed75  0.010    2500     1250  1250         70     7              1 227  10 1023 1240 0.0080 0.1816 0.305313        0.0096        0.1808         -0.16          0.08                    True
+holdout    42 likelihood     full   fixed75  0.005    2500     1250  1250         70     7              2 102   3 1148 1247 0.0024 0.0816 0.150554        0.0032        0.0776         -0.08          0.40                    True
+holdout    42    logrank     full   fixed75  0.010    2500     1250  1250         70     7              1 258  11  992 1239 0.0088 0.2064 0.339697        0.0088        0.1976          0.00          0.88                    True
+holdout    42    logrank     full   fixed75  0.005    2500     1250  1250         70     7              2 165   2 1085 1248 0.0016 0.1320 0.232886        0.0032        0.1272         -0.16          0.48                    True
+holdout    42 likelihood     full  fixed100  0.010    2500     1250  1250         87     6              1 226  12 1024 1238 0.0096 0.1808 0.303763        0.0096        0.1808          0.00          0.00                    True
+holdout    42 likelihood     full  fixed100  0.005    2500     1250  1250         87     6              2  97   4 1153 1246 0.0032 0.0776 0.143597        0.0032        0.0776          0.00          0.00                    True
+holdout    42    logrank     full  fixed100  0.010    2500     1250  1250         87     6              1 247  11 1003 1239 0.0088 0.1976 0.327586        0.0088        0.1976          0.00          0.00                    True
+holdout    42    logrank     full  fixed100  0.005    2500     1250  1250         87     6              2 159   4 1091 1246 0.0032 0.1272 0.225053        0.0032        0.1272          0.00          0.00                    True
+holdout    42 likelihood     full  fixed150  0.010    2500     1250  1250        187     4              0 259  13  991 1237 0.0104 0.2072 0.340342        0.0096        0.1808          0.08          2.64                   False
+holdout    42 likelihood     full  fixed150  0.005    2500     1250  1250        187     4              1 110   4 1140 1246 0.0032 0.0880 0.161290        0.0032        0.0776          0.00          1.04                    True
+holdout    42    logrank     full  fixed150  0.010    2500     1250  1250        187     4              0 276  12  974 1238 0.0096 0.2208 0.358908        0.0088        0.1976          0.08          2.32                    True
+holdout    42    logrank     full  fixed150  0.005    2500     1250  1250        187     4              1 175   2 1075 1248 0.0016 0.1400 0.245270        0.0032        0.1272         -0.16          1.28                    True
+holdout    42 likelihood     full quantile6  0.010    2500     1250  1250        311     6              0 266   9  984 1241 0.0072 0.2128 0.348852        0.0096        0.1808         -0.24          3.20                    True
+holdout    42 likelihood     full quantile6  0.005    2500     1250  1250        311     6              0 115   3 1135 1247 0.0024 0.0920 0.168129        0.0032        0.0776         -0.08          1.44                    True
+holdout    42    logrank     full quantile6  0.010    2500     1250  1250        311     6              0 271  11  979 1239 0.0088 0.2168 0.353786        0.0088        0.1976          0.00          1.92                    True
+holdout    42    logrank     full quantile6  0.005    2500     1250  1250        311     6              0 197   4 1053 1246 0.0032 0.1576 0.271537        0.0032        0.1272          0.00          3.04                    True
+holdout    42 likelihood adaptive  fixed100  0.010    2500     1250  1250         87     6              1 174   6 1076 1244 0.0048 0.1392 0.243357        0.0096        0.1808         -0.48         -4.16                    True
+holdout    42 likelihood adaptive  fixed100  0.005    2500     1250  1250         87     6              2  65   2 1185 1248 0.0016 0.0520 0.098709        0.0032        0.0776         -0.16         -2.56                    True
+holdout    42    logrank adaptive  fixed100  0.010    2500     1250  1250         87     6              1 192   6 1058 1244 0.0048 0.1536 0.265193        0.0088        0.1976         -0.40         -4.40                    True
+holdout    42    logrank adaptive  fixed100  0.005    2500     1250  1250         87     6              2  76   4 1174 1246 0.0032 0.0608 0.114286        0.0032        0.1272          0.00         -6.64                    True
+holdout    42 likelihood adaptive quantile6  0.010    2500     1250  1250        311     6              0 223  10 1027 1240 0.0080 0.1784 0.300742        0.0096        0.1808         -0.16         -0.24                    True
+holdout    42 likelihood adaptive quantile6  0.005    2500     1250  1250        311     6              0  66   2 1184 1248 0.0016 0.0528 0.100152        0.0032        0.0776         -0.16         -2.48                    True
+holdout    42    logrank adaptive quantile6  0.010    2500     1250  1250        311     6              0 225   7 1025 1243 0.0056 0.1800 0.303644        0.0088        0.1976         -0.32         -1.76                    True
+holdout    42    logrank adaptive quantile6  0.005    2500     1250  1250        311     6              0  76   4 1174 1246 0.0032 0.0608 0.114286        0.0032        0.1272          0.00         -6.64                    True
+cache: verified 16 summary rows from 40,000 test decisions
+holdout: verified 24 summary rows from 60,000 test decisions

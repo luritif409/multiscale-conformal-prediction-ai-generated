@@ -1,0 +1,5 @@
+Collecting torch==2.10.0+cu128
+  Downloading https://download.pytorch.org/whl/cu128/torch-2.10.0%2Bcu128-cp311-cp311-win_amd64.whl (2867.4 MB)
+     ---------------------------------------- 2.9/2.9 GB 6.2 MB/s eta 0:00:00
+Installing collected packages: torch
+Successfully installed torch-2.10.0+cu128

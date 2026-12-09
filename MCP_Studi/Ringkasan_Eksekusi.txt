@@ -1,0 +1,112 @@
+Ringkasan eksekusi studi MCP
+
+Proyek dan sumber
+PowerShell dijalankan dari akar repositori mcp_equal_frequency. Analisis memakai Python 3.11 di .venv311, pandas 3.1.1, NumPy 2.4.6, Transformers 4.57.6 dan Matplotlib 3.11.2.
+Paper acuan Zhu dkk. (ACL 2025), DOI 10.18653/v1/2025.acl-long.601.
+Korpus MAGE Li dkk. (ACL 2024), DOI 10.18653/v1/2024.acl-long.3.
+Hash yang dicatat pada protocol.json cocok untuk CSV skor dan CSV induk. Metadata skor juga cocok dengan hash input mentah 5.000 dan checkpoint LM.
+Audit memadankan teks dan label seluruh 10,000 ID dengan snapshot lokal MAGE 342663f0a2b775455c023f5d36a1341ff0ec5402. Versi ini dapat mereproduksi isi lokal yang diperiksa. Nama revisi historis belum dicatat pada metadata eksperimen awal.
+ID holdout asli tidak tumpang tindih dengan subset lama, dan tidak ada teks persis berulang pada data induk setelah trim.
+Laporan Tahap 2 dan hasil_MAGE_LM_5000 menunjukkan perbandingan panjang telah dilakukan di split lama. Hasil lama diperlakukan sebagai eksplorasi.
+Riwayat Git memperlihatkan bahwa hasil_penelitian dan teks_MAGE_10000.csv lama memakai data sintetis. Angka tersebut dikeluarkan dari evaluasi MAGE.
+
+Jalur eksekusi dan pemetaan kode
+siapkan-mage.py dan buat-subset-mage-5000.py mengambil teks MAGE, menetapkan label lokal, lalu mempertahankan ID dan split.
+mcpstudy/cli.py score memanggil scoring.score_csv dan score_lm. GPT-2 XL memakai tokenizer tanpa token khusus dengan truncation kanan 512 token.
+Likelihood ialah rerata log-probabilitas next token. Log-rank ialah negatif rerata log(1 + jumlah logit di atas logit target). Skor besar lebih mirip AI.
+mcpstudy/cli.py run memanggil pipeline.run. data.read_scored_csv dan split_data memeriksa input serta pemisahan. calibration.fixed_bins membuat interval.
+calibration.balanced_bins mencocokkan hitungan kumulatif desain ke target kuantil; panjang yang sama tetap satu kelompok.
+calibration.thresholds_by_bin mengalibrasi manusia saja. calibration.predict memilih ambang kelompok dan menandai skor yang lebih tinggi.
+live.py memakai ambang yang diekspor tanpa kalibrasi ulang untuk teks baru. Alur antarmuka tersebut tidak dipakai untuk menghasilkan metrik.
+Kode eksperimen ditambahkan secara terisolasi di MCP_Studi. Ia menggunakan kembali implementasi pengelompokan, kalibrasi, keputusan, dan metrik proyek.
+
+Konfigurasi dan perintah
+Model GPT-2 XL snapshot 15ea56dee5df4983c59b2538573817e1667135e2. Seed 42. Desain 500 manusia, kalibrasi 2.000 manusia, tiap kohort uji 1.250 manusia dan 1.250 AI.
+Target α 0,01 dan 0,005. F100/full merupakan baseline. F75 dan F150 hanya mengubah pengelompokan. Q6 mempertahankan jumlah kelompok setara F100.
+L = panjang tokenizer setelah batas 512. Scoring penuh m = L. Prefiks P memakai m = min(L, ceil(sqrt(128 × L))). Target efektif = m − 1.
+Aturan m sama antarsplit. Forward kausal bersama memberi komponen per posisi untuk kedua agregasi dan membuat uji berpasangan.
+Nilai minimum sampel untuk ambang finite masing-masing 99 dan 199. Kelompok kurang sampel tetap tercatat dengan ambang inf; keputusan positifnya nol.
+Min. n kalibrasi F75/F100/F150/Q6 = 70/87/187/311. Kelompok inf pada α 1% = 1/1/0/0; pada α 0,5% = 2/2/1/0.
+
+.\.venv311\Scripts\python.exe .\skor-mage.py --samples 5000 --check-only
+.\.venv311\Scripts\python.exe .\skor-mage.py --check-only
+.\.venv311\Scripts\python.exe -m mcpstudy.cli demo --output MCP_Studi/smoke/input.csv --n-human 100 --n-ai 40
+.\.venv311\Scripts\python.exe -m mcpstudy.cli run --input MCP_Studi/smoke/input.csv --output-dir MCP_Studi/smoke/cli --detectors logrank,likelihood --seeds 42 --n-design 20 --n-cal 50 --n-test-human 30 --n-test-ai 30 --no-charts
+.\.venv311\Scripts\python.exe -m unittest discover -s tests -v
+foreach ($w in 75,100,150) { .\.venv311\Scripts\python.exe -m mcpstudy.cli run --input skor_MAGE_LM_5000.csv --output-dir "MCP_Studi/legacy_cli/width_$w" --detectors logrank,likelihood --alphas 0.01,0.005 --seeds 42 --width $w --max-tokens 512 --n-design 500 --n-cal 2000 --n-test-human 1250 --n-test-ai 1250 --no-charts }
+.\.venv311\Scripts\python.exe -m MCP_Studi.study legacy
+.\.venv311\Scripts\python.exe -m MCP_Studi.check_results source
+
+Skor cache hanya menyimpan agregat per dokumen. Analisis eksplorasi memakai cache identik. Perubahan anggaran token memerlukan keluaran model baru.
+.\.venv311\Scripts\python.exe -m MCP_Studi.study score --device cpu --dtype bfloat16 --batch-size 8 --smoke
+Scorer CLI bawaan juga diuji dengan empat teks desain terpendek. Tokenisasi dan kedua skor sesuai dengan cache historis pada toleransi pilot.
+.\.venv311\Scripts\python.exe -m mcpstudy.cli score --input MCP_Studi/smoke/native_input.csv --output MCP_Studi/smoke/native_scores.csv --detectors logrank,likelihood --lm-model gpt2-xl --device cpu --max-tokens 512
+Runtime holdout PyTorch 2.10.0+cu128, perangkat cuda, presisi float16, batch 16. Dua agregat diturunkan dari satu proses inferensi yang sama pada setiap dokumen.
+Ambang dibekukan dan SHA-256 kalibrasi, ambang serta protokol disimpan sebelum scoring holdout.
+$env:HF_HUB_OFFLINE='1'
+$env:PYTHONPATH=$env:TEMP + '/mcp_cuda_torch_ranged'
+.\.venv311\Scripts\python.exe -m MCP_Studi.study score --device cuda --dtype float16 --batch-size 16 --smoke
+.\.venv311\Scripts\python.exe -m MCP_Studi.study score --cohort design_cal --device cuda --dtype float16 --batch-size 16
+.\.venv311\Scripts\python.exe -m MCP_Studi.study freeze
+.\.venv311\Scripts\python.exe -m MCP_Studi.study score --cohort holdout --device cuda --dtype float16 --batch-size 16
+.\.venv311\Scripts\python.exe -m MCP_Studi.study evaluate --cohort holdout
+.\.venv311\Scripts\python.exe -m MCP_Studi.check_results
+
+Hasil utama dari evaluation_holdout.csv
+Persentase FPR/TPR dibandingkan per predictor dan α. Δ dalam poin persentase terhadap F100.
+Target 1,00%
+  likelihood F75     FPR  0,80% | TPR  18,16% | F1  30,53% | ΔFPR  -0,16 | ΔTPR  +0,08 | TP 227, FP 10, TN 1240, FN 1023
+  likelihood F100    FPR  0,96% | TPR  18,08% | F1  30,38% | ΔFPR  +0,00 | ΔTPR  +0,00 | TP 226, FP 12, TN 1238, FN 1024
+  likelihood F150    FPR  1,04% | TPR  20,72% | F1  34,03% | ΔFPR  +0,08 | ΔTPR  +2,64 | TP 259, FP 13, TN 1237, FN 991
+  likelihood Q6      FPR  0,72% | TPR  21,28% | F1  34,89% | ΔFPR  -0,24 | ΔTPR  +3,20 | TP 266, FP 9, TN 1241, FN 984
+  likelihood P+F100  FPR  0,48% | TPR  13,92% | F1  24,34% | ΔFPR  -0,48 | ΔTPR  -4,16 | TP 174, FP 6, TN 1244, FN 1076
+  likelihood P+Q6    FPR  0,80% | TPR  17,84% | F1  30,07% | ΔFPR  -0,16 | ΔTPR  -0,24 | TP 223, FP 10, TN 1240, FN 1027
+  logrank    F75     FPR  0,88% | TPR  20,64% | F1  33,97% | ΔFPR  +0,00 | ΔTPR  +0,88 | TP 258, FP 11, TN 1239, FN 992
+  logrank    F100    FPR  0,88% | TPR  19,76% | F1  32,76% | ΔFPR  +0,00 | ΔTPR  +0,00 | TP 247, FP 11, TN 1239, FN 1003
+  logrank    F150    FPR  0,96% | TPR  22,08% | F1  35,89% | ΔFPR  +0,08 | ΔTPR  +2,32 | TP 276, FP 12, TN 1238, FN 974
+  logrank    Q6      FPR  0,88% | TPR  21,68% | F1  35,38% | ΔFPR  +0,00 | ΔTPR  +1,92 | TP 271, FP 11, TN 1239, FN 979
+  logrank    P+F100  FPR  0,48% | TPR  15,36% | F1  26,52% | ΔFPR  -0,40 | ΔTPR  -4,40 | TP 192, FP 6, TN 1244, FN 1058
+  logrank    P+Q6    FPR  0,56% | TPR  18,00% | F1  30,36% | ΔFPR  -0,32 | ΔTPR  -1,76 | TP 225, FP 7, TN 1243, FN 1025
+  TPR tertinggi yang memenuhi target empiris: logrank F150, TPR 22,08%, FPR 0,96%.
+Target 0,50%
+  likelihood F75     FPR  0,24% | TPR   8,16% | F1  15,06% | ΔFPR  -0,08 | ΔTPR  +0,40 | TP 102, FP 3, TN 1247, FN 1148
+  likelihood F100    FPR  0,32% | TPR   7,76% | F1  14,36% | ΔFPR  +0,00 | ΔTPR  +0,00 | TP 97, FP 4, TN 1246, FN 1153
+  likelihood F150    FPR  0,32% | TPR   8,80% | F1  16,13% | ΔFPR  +0,00 | ΔTPR  +1,04 | TP 110, FP 4, TN 1246, FN 1140
+  likelihood Q6      FPR  0,24% | TPR   9,20% | F1  16,81% | ΔFPR  -0,08 | ΔTPR  +1,44 | TP 115, FP 3, TN 1247, FN 1135
+  likelihood P+F100  FPR  0,16% | TPR   5,20% | F1   9,87% | ΔFPR  -0,16 | ΔTPR  -2,56 | TP 65, FP 2, TN 1248, FN 1185
+  likelihood P+Q6    FPR  0,16% | TPR   5,28% | F1  10,02% | ΔFPR  -0,16 | ΔTPR  -2,48 | TP 66, FP 2, TN 1248, FN 1184
+  logrank    F75     FPR  0,16% | TPR  13,20% | F1  23,29% | ΔFPR  -0,16 | ΔTPR  +0,48 | TP 165, FP 2, TN 1248, FN 1085
+  logrank    F100    FPR  0,32% | TPR  12,72% | F1  22,51% | ΔFPR  +0,00 | ΔTPR  +0,00 | TP 159, FP 4, TN 1246, FN 1091
+  logrank    F150    FPR  0,16% | TPR  14,00% | F1  24,53% | ΔFPR  -0,16 | ΔTPR  +1,28 | TP 175, FP 2, TN 1248, FN 1075
+  logrank    Q6      FPR  0,32% | TPR  15,76% | F1  27,15% | ΔFPR  +0,00 | ΔTPR  +3,04 | TP 197, FP 4, TN 1246, FN 1053
+  logrank    P+F100  FPR  0,32% | TPR   6,08% | F1  11,43% | ΔFPR  +0,00 | ΔTPR  -6,64 | TP 76, FP 4, TN 1246, FN 1174
+  logrank    P+Q6    FPR  0,32% | TPR   6,08% | F1  11,43% | ΔFPR  +0,00 | ΔTPR  -6,64 | TP 76, FP 4, TN 1246, FN 1174
+  TPR tertinggi yang memenuhi target empiris: logrank Q6, TPR 15,76%, FPR 0,32%.
+
+Status dan batas interpretasi
+Uji CLI sintetis dan lima tes unit/integrasi lulus. CSV 5.000 dan 10.000 lulus check-only. Ringkasan F100 dan Q6 dari cache cocok dengan arsip lama.
+Pilot GPT-2 XL di CPU memakai bfloat16 pada 12 teks. Ini memeriksa eksekusi dan anggaran; metrik deteksi berasal dari evaluasi kohort.
+Peluncur sandbox Windows gagal membuat lingkungan proses. Perintah dijalankan lewat runner lokal yang memerlukan eskalasi.
+Unduhan awal PyTorch CUDA sempat tertahan. Rangkaian scoring memakai wheel resmi dari unduhan rentang yang diverifikasi dengan SHA-256 dan dipasang di direktori sementara.
+Percobaan instalasi dependensi DirectML mengalami timeout dan fallback itu tidak dipakai pada hasil.
+Jarak variasi total komposisi kategori sumber manusia antara calibration dan holdout adalah 0.4039. Perbedaan ini membatasi asumsi pertukaran data manusia.
+Angka menggambarkan satu seed, satu holdout lokal dan satu model dasar. ID prompt, hubungan sumber per pasangan dan hampir-duplikat belum diverifikasi.
+RealDet dan Binoculars berada di luar pembandingan ini. Waktu inferensi prefiks tersendiri belum diukur karena forward penuh dipakai bersama.
+
+Lokasi keluaran
+Draft_Manuskrip_MCP.docx dan Manuskrip_MCP_Template_Jurnal.docx berada di MCP_Studi.
+evaluation_holdout.csv, sample_results_holdout.csv, dan metrics_by_bin_holdout.csv memuat hasil utama.
+scores_design_cal.csv, scores_holdout.csv dan thresholds_frozen.csv menyimpan hasil scoring dan ambang yang dibekukan.
+evaluation_cache.csv dan sample_results_cache.csv memuat perbandingan eksplorasi. legacy_cli/ memuat keluaran CLI untuk lebar 75, 100, dan 150.
+split_membership.csv memetakan ID dan peran. source_audit.json dan source_composition.csv mencatat bukti audit data.
+sample_results memakai label 0 untuk manusia dan 1 untuk AI. Kolom prediction berisi keputusan uji; baris desain/kalibrasi menyimpan skor, kelompok dan ambang tanpa keputusan uji.
+smoke.log, legacy_cli.log, cache.log, holdout_run.log, dan verification.log mencatat eksekusi dan verifikasi.
+
+Format jurnal
+Versi Inggris memakai template Word JSCI yang diberikan, termasuk halaman pembuka satu kolom, isi dua kolom, penomoran bagian Romawi, tabel asli Word, persamaan OMML serta referensi IEEE.
+Panduan penulis yang dapat dibaca di https://secureailabs.org/for-authors.html meminta format satu kolom spasi ganda untuk pengajuan awal dan memberi rentang abstrak 200–250 kata. Naskah mengikuti tata letak template lampiran sesuai permintaan, dan memenuhi batas kata yang lebih ketat serta empat Index Terms alfabetis.
+Tautan panduan spesifik templat di secureailabs.org/v2/jsci-guidelines.html mengarah ke laman utama saat diperiksa. Nama penulis, afiliasi, kontak, kontribusi, pendanaan, konflik kepentingan dan konfirmasi etik tetap berupa isian.
+
+Verifikasi dokumen
+Draf lama menyumbang hipotesis dan konteks metode. Alur studi baru ditampilkan sebagai pseudocode yang dapat diedit. Kedua DOCX dibuka dengan Microsoft Word dan dirender ke PDF untuk pemeriksaan halaman. Tabel, persamaan, teks, dan daftar pustaka dapat diedit di Word.
+Metrik diverifikasi ulang dari prediksi per sampel. Grafik dibuat dari CSV evaluasi yang juga mengisi tabel Word.

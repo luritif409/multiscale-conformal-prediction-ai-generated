@@ -1,0 +1,14 @@
+{
+  "detectors": [
+    "logrank",
+    "likelihood"
+  ],
+  "lm_model": "gpt2-xl",
+  "binoculars_observer": "tiiuae/falcon-7b",
+  "binoculars_performer": "tiiuae/falcon-7b-instruct",
+  "max_tokens": 512,
+  "device_for_lm": "cpu",
+  "binoculars_bfloat16": false,
+  "score_convention": "higher means more AI-like",
+  "binoculars_implementation": "official ahans30/Binoculars"
+}

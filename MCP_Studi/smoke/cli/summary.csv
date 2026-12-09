@@ -1,0 +1,9 @@
+seed,detector,method,alpha,empty_or_infinite_bins,tp,fp,fn,tn,fpr,tpr,f1
+42,logrank,fixed,0.01,6,0,0,30,30,0.0,0.0,0.0
+42,logrank,balanced,0.01,6,0,0,30,30,0.0,0.0,0.0
+42,logrank,fixed,0.005,6,0,0,30,30,0.0,0.0,0.0
+42,logrank,balanced,0.005,6,0,0,30,30,0.0,0.0,0.0
+42,likelihood,fixed,0.01,6,0,0,30,30,0.0,0.0,0.0
+42,likelihood,balanced,0.01,6,0,0,30,30,0.0,0.0,0.0
+42,likelihood,fixed,0.005,6,0,0,30,30,0.0,0.0,0.0
+42,likelihood,balanced,0.005,6,0,0,30,30,0.0,0.0,0.0

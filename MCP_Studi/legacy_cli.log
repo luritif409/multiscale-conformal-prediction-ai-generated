@@ -1,0 +1,30 @@
+ seed   detector   method  alpha  empty_or_infinite_bins  tp  fp   fn   tn    fpr    tpr       f1
+   42    logrank    fixed  0.010                       1 266  18  984 1232 0.0144 0.2128 0.346806
+   42    logrank balanced  0.010                       0 282  20  968 1230 0.0160 0.2256 0.363402
+   42    logrank    fixed  0.005                       2 174   8 1076 1242 0.0064 0.1392 0.243017
+   42    logrank balanced  0.005                       0 202   9 1048 1241 0.0072 0.1616 0.276523
+   42 likelihood    fixed  0.010                       1 233  14 1017 1236 0.0112 0.1864 0.311289
+   42 likelihood balanced  0.010                       0 262  16  988 1234 0.0128 0.2096 0.342932
+   42 likelihood    fixed  0.005                       2 124   6 1126 1244 0.0048 0.0992 0.179710
+   42 likelihood balanced  0.005                       0 135   5 1115 1245 0.0040 0.1080 0.194245
+Tables and charts: MCP_Studi/legacy_cli/width_75
+ seed   detector   method  alpha  empty_or_infinite_bins  tp  fp   fn   tn    fpr    tpr       f1
+   42    logrank    fixed  0.010                       1 251  17  999 1233 0.0136 0.2008 0.330698
+   42    logrank balanced  0.010                       0 281  17  969 1233 0.0136 0.2248 0.363049
+   42    logrank    fixed  0.005                       2 175   9 1075 1241 0.0072 0.1400 0.244073
+   42    logrank balanced  0.005                       0 202   8 1048 1242 0.0064 0.1616 0.276712
+   42 likelihood    fixed  0.010                       1 227  14 1023 1236 0.0112 0.1816 0.304494
+   42 likelihood balanced  0.010                       0 270  15  980 1235 0.0120 0.2160 0.351792
+   42 likelihood    fixed  0.005                       2 117   5 1133 1245 0.0040 0.0936 0.170554
+   42 likelihood balanced  0.005                       0 125   5 1125 1245 0.0040 0.1000 0.181159
+Tables and charts: MCP_Studi/legacy_cli/width_100
+ seed   detector   method  alpha  empty_or_infinite_bins  tp  fp   fn   tn    fpr    tpr       f1
+   42    logrank    fixed  0.010                       0 292  18  958 1232 0.0144 0.2336 0.374359
+   42    logrank balanced  0.010                       0 296  19  954 1231 0.0152 0.2368 0.378275
+   42    logrank    fixed  0.005                       1 186   9 1064 1241 0.0072 0.1488 0.257439
+   42    logrank balanced  0.005                       0 230   8 1020 1242 0.0064 0.1840 0.309140
+   42 likelihood    fixed  0.010                       0 274  15  976 1235 0.0120 0.2192 0.356075
+   42 likelihood balanced  0.010                       0 282  16  968 1234 0.0128 0.2256 0.364341
+   42 likelihood    fixed  0.005                       1 134   8 1116 1242 0.0064 0.1072 0.192529
+   42 likelihood balanced  0.005                       0 140   6 1110 1244 0.0048 0.1120 0.200573
+Tables and charts: MCP_Studi/legacy_cli/width_150

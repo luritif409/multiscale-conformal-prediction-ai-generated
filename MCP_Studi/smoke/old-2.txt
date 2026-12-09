@@ -1,0 +1,423 @@
+Kalibrasi Multiscale Conformal Prediction untuk
+Deteksi Teks Buatan AI
+Anggay Luri Pramana (267150100111017)
+Mochammad Machlul Alamin (267150100111016)
+Awang Andhyka (267150100111018)
+1 Pendahuluan
+Deteksi teks buatan model bahasa memiliki konsekuensi ketika tulisan manusia keliru ditandai
+sebagai hasil AI. Zhu dkk. (2025) mengusulkan Multiscaled Conformal Prediction (MCP) untuk
+membatasi risiko kesalahan tersebut melalui ambang yang dihitung dari skor tulisan manusia.
+Skor teks baru dibandingkan dengan ambang yang sesuai dengan panjangnya. Kalibrasi ini tidak
+mengubah bobot detektor dasar.
+MCP asli membagi panjang token ke interval tetap dan menghitung kuantil skor secara terpisah
+pada setiap interval (Zhu dkk., 2025, Bagian 3.3). Ketika jumlah tulisan manusia antarinterval
+timpang, kelompok dengan sedikit sampel dapat menghasilkan ambang yang tidak informatif pada
+target FPR kecil. Zhu dkk. (2025, bagian Limitations) juga menunjukkan bahwa lebar interval
+memengaruhi kinerja dan menyebut pembagian yang lebih fleksibel sebagai arah yang belum dikaji
+mendalam.
+Penelitian ini membandingkan interval panjang tetap 100 token dengan batas yang ditentukan
+dari kuantil panjang tulisan manusia. Pertanyaannya adalah apakah pembagian yang mendekati
+seimbang mengurangi kelompok yang tidak memiliki ambang hingga dan meningkatkan true
+positive rate (TPR) pada target false positive rate (FPR) yang sama. Kelompok yang terlalu lebar
+dapat mencampurkan distribusi skor yang berbeda, sehingga perbaikan TPR tidak diasumsikan
+sejak awal.
+2 Metode
+2.1 Acuan, baseline, dan perubahan
+Pada MCP asli, detektor dasar memberikan skor yang diarahkan sehingga nilai lebih tinggi menun-
+jukkan kecenderungan AI. Skor kalibrasi dari tulisan manusia dipisahkan menurut rentang panjang;
+kuantil tiap rentang menjadi ambang. Teks baru diklasifikasikan berdasarkan perbandingan
+skornya dengan ambang pada rentang panjangnya. Paper menguji sejumlah detektor dan dataset
+serta memakai transformasi monoton untuk membentuk skor konformal (Zhu dkk., 2025, Bagian
+3).
+Baseline yang benar-benar dijalankan dalam penelitian ini ialah pengelompokan MCP berlebar
+tetap 100 token, menggunakan skor Log-Rank dan Likelihood dari GPT-2 XL. Implementasi
+memakai skor langsung yang sudah diarahkan ke sisi AI, kemudian mengambil statistik urut pada
+tiap kelompok. Karena transformasi monoton mempertahankan urutan skor, perbandingan ambang
+tetap bermakna; ini tidak berarti seluruh konfigurasi paper direplikasi. Binoculars, detektor lain,
+pembanding CP global, dan dataset RealDet belum dijalankan sebagai pembanding pada hasil ini.
+Usulan utama membentuk enam kelompok dari kuantil panjang 500 tulisan manusia pada tahap
+design. Jumlah kelompok disamakan dengan baseline enam interval agar yang diuji terutama
+lokasi batasnya. Panjang token yang sama tidak dipisah. Batas dibekukan sebelum 2.000 tulisan
+manusia tahap calibration dipakai untuk menghitung ambang. Analisis tambahan menguji interval
+tetap 75 dan 150 token serta empat dan lima kelompok kuantil. Jumlah kelompok pada analisis
+1
+
+tambahan memang berubah; karena itu selisihnya mencerminkan strategi pembagian sekaligus
+resolusi jumlah kelompok.
+2.2 Data, praproses, dan pembagian
+Sumber teks adalah dataset MAGE yang tersedia pada yaful/MAGE (Li dkk., 2024). Data awal
+dipilih dari bagian train dan test sumber dengan seed 42, lalu subset 5.000 mempertahankan ID dan
+pembagian yang telah ditetapkan. Teks kosong dan duplikat identik ditolak pada penyiapan data.
+Kode memeriksa ID serta teks identik, namun tidak tersedia metadata pasangan prompt/sumber
+atau group_id untuk memverifikasi pemisahan atas relasi semantik dan parafrasa. Risiko kedekatan
+antarteks yang tidak identik tetap ada.
+Tabel 1: Pembagian 5.000 teks untuk pembentukan batas,
+kalibrasi, dan penilaian terdahulu.
+Peran
+Tulisan
+manusia Teks AI Penggunaan
+Design 500 0 Menentukan batas kelompok kuantil; tanpa
+skor untuk memilih ambang
+Calibration 2.000 0 Menentukan ambang terpisah menurut
+detektor, kelompok, danα
+Test terdahulu 1.250 1.250 Perbandingan yang sudah dilaporkan; kini
+dipakai ulang secara eksploratori
+Belum ada bagian validasi independen yang disimpan. Hasil variasi pada bagian berikut menggu-
+nakan ulang 2.500 teks berlabel yang sebelumnya telah dilaporkan sebagai test. Oleh sebab itu,
+bagian Hasil Awal menyebutnya analisis eksploratori atas data yang telah dibuka, bukan hasil
+validasi independen atau evaluasi akhir yang masih tersegel.
+2.3 Skor, ambang, dan keputusan
+GPT-2 XL dijalankan pada CPU dengan maksimum 512 token, tanpa melatih ulang bobot. Log-
+Rank adalah negatif rerata log peringkat token target; Likelihood adalah rerata log probabilitas
+token target. Tokenisasi teks dibatasi sampai 512 token. Setiap detektor memakai skor tulisan
+manusia pada kelompok panjang yang bersesuaian. Padaα = 0,01 dan 0,005, indeks statistik urut
+dihitung sebagai⌈(n + 1)(1−α)⌉, dengan n jumlah tulisan manusia pada kelompok. Jika indeks
+melampaui n, ambang disimpan sebagai∞ dan kelompok itu tidak menandai teks sebagai AI.
+Syarat ambang hingga berturut-turut ialah n≥ 99 dan n≥ 199.
+Untuk detektor d, kelompok b, dan targetα, tulisan baru dengan panjang L masuk ke kelompok
+b(L). Keputusan positif terjadi jika skorsd(x)> ˆqd,b,α; ambang tidak berubah akibat teks yang
+baru diuji. Bilangan FP menyatakan tulisan manusia yang ditandai AI, TN tulisan manusia yang
+tidak ditandai, TP teks AI yang ditandai, dan FN teks AI yang terlewat.
+FPR = FPFP + TN
+TPR = TPTP + FN
+F1 = 2TP2TP + FP + FN
+2
+FPR menjadi ukuran utama karena salah menandai manusia merupakan risiko yang hendak
+dibatasi; TPR mengukur daya tangkap AI pada target FPR tersebut. F1 merangkum precision
+dan recall sebagai pelengkap. Nilaiα adalah target pada kalibrasi, bukan jaminan bahwa proporsi
+kesalahan pada satu kumpulan uji terbatas akan selalu tepat di bawahα.
+2.4 Alur bersama dan titik perubahan
+1. Baca pembagian design, calibration, dan test serta skor LM yang sudah dihitung.
+2. Tetapkan batas panjang: fixed→ batas setiap 100 token; balanced→ kuantil panjang dari
+design.
+3. Untuk setiap detektor danα, kelompokkan tulisan manusia calibration lalu hitung ambang
+konformal.
+4. Dengan batas dan ambang yang dibekukan, pilih kelompok tiap teks berlabel dan bandingkan
+skor dengan ambang.
+5. Hitung TP, FP, FN, TN, FPR, TPR, F1, dan jumlah ambang∞ secara berpasangan.
+Langkah 1, 3–5 sama untuk kedua metode. Perubahan usulan hanya terjadi pada langkah 2;
+detektor, skor, kalibrasi, targetα, dan pembagian berlabel tetap sama.
+2.5 Konfigurasi dan status replikasi
+Jalannya perhitungan semula memakai seed 42, dua detektor, maksimum 512 token, lebar dasar
+100 token,α = 0,01 dan 0,005. Berkas skor penuh dan revisi tepat dataset MAGE tidak tersedia
+dalam bahan pemeriksaan ini. Arsip keluaran memuat hash SHA-256 skor masukan; checkpoint
+parsial memuat 2.600 skor LM awal, meliputi seluruh design dan calibration. Ambang dan prediksi
+semula dapat dihasilkan ulang secara numerik dari artefak ini dengan fungsi kalibrasi proyek.
+Model tidak dimuat ulang untuk analisis sensitivitas.
+3 Hasil Awal
+3.1 Perbandingan usulan utama
+Tabel 2 memuat seluruh kombinasi detektor dan targetα pada pembagian berlabel yang sama.
+Perubahan balanced menggunakan enam kelompok, sama banyaknya dengan baseline fixed 100
+token. Metrik berasal dari 1.250 tulisan manusia dan 1.250 teks AI per kombinasi.
+Tabel 2: Perbandingan utama pada kumpulan berlabel yang
+telah dibuka; selisih dinyatakan dalam poin persentase (pp).
+Metode
+Perubahan
+yang Diuji Konfigurasi Metrik Validasi*
+Selisih dari
+Baseline
+Logrank / fixed 100 token α=1,00%;
+∞=1
+TPR 20,08%; FPR
+1,36%; F1 33,07%
+Acuan
+Logrank /
+balanced
+6 kelompok
+kuantil
+α=1,00%;
+∞=0
+TPR 22,48%; FPR
+1,36%; F1 36,30%
+∆TPR +2,40 pp;
+∆FPR 0,00 pp
+Logrank / fixed 100 token α=0,50%;
+∞=2
+TPR 14,00%; FPR
+0,72%; F1 24,41%
+Acuan
+3
+Tabel 2: Perbandingan utama pada kumpulan berlabel yang
+telah dibuka; selisih dinyatakan dalam poin persentase (pp).
+Metode
+Perubahan
+yang Diuji Konfigurasi Metrik Validasi*
+Selisih dari
+Baseline
+Logrank /
+balanced
+6 kelompok
+kuantil
+α=0,50%;
+∞=0
+TPR 16,16%; FPR
+0,64%; F1 27,67%
+∆TPR +2,16 pp;
+∆FPR -0,08 pp
+Likelihood / fixed 100 token α=1,00%;
+∞=1
+TPR 18,16%; FPR
+1,12%; F1 30,45%
+Acuan
+Likelihood /
+balanced
+6 kelompok
+kuantil
+α=1,00%;
+∞=0
+TPR 21,60%; FPR
+1,20%; F1 35,18%
+∆TPR +3,44 pp;
+∆FPR +0,08 pp
+Likelihood / fixed 100 token α=0,50%;
+∞=2
+TPR 9,36%; FPR
+0,40%; F1 17,06%
+Acuan
+Likelihood /
+balanced
+6 kelompok
+kuantil
+α=0,50%;
+∞=0
+TPR 10,00%; FPR
+0,40%; F1 18,12%
+∆TPR +0,64 pp;
+∆FPR 0,00 pp
+*Kolom ini mencatat metrik pada kumpulan 2.500 teks berlabel yang telah digunakan sebagai test
+pada pengujian terdahulu. Tidak tersedia validasi independen. Istilah validasi pada judul kolom
+mengikuti format penugasan; status hasilnya adalah eksploratori.
+Sebagai contoh perhitungan, pada Log-Rank danα = 1%, TPR berubah dari 251/1.250 = 20,08%
+menjadi 281/1.250 = 22,48%. Selisihnya 22,48%− 20,08% = 2,40 poin persentase. Kedua metode
+menghasilkan 17/1.250 = 1,36% FPR, sehingga peningkatan TPR pada pasangan ini tidak disertai
+perubahan FPR teramati. Pada Likelihood danα = 1%, TPR naik 3,44 poin persentase, sementara
+FPR naik dari 1,12% menjadi 1,20% atau 0,08 poin persentase.
+Enam kelompok fixed memiliki 87–635 tulisan manusia pada kalibrasi; kelompok 400–499 token
+hanya berisi 87, sehingga ambangnya∞ pada kedua target. Sebaliknya, keenam kelompok balanced
+berisi 311–378 tulisan manusia dan tidak memiliki ambang∞. Namun, padaα = 0,5% fixed juga
+memiliki kelompok lain di bawah 199 tulisan manusia. Nilai FPR aktual dapat melampauiα:
+misalnya Log-Rank mencapai 1,36% saatα = 1%. Ketiadaan ambang∞ saja tidak membuktikan
+pengendalian FPR pada sampel uji ini.
+3.2 Analisis sensitivitas pembagian panjang
+Setelah hasil awal tersedia, interval tetap 75 dan 150 token serta empat dan lima kelompok
+kuantil dihitung ulang memakai data design dan calibration yang sama. Semua perbandingan
+berikut memakai ulang kumpulan berlabel sebelumnya dan tidak digunakan sebagai hasil uji akhir
+independen. Interval 75 menguji risiko kelompok jarang, interval 150 dan jumlah kelompok lebih
+kecil menguji apakah penambahan sampel per kelompok membantu padaα ketat.
+Tabel 3: Sensitivitas jumlah dan lebar kelompok pada kumpu-
+lan berlabel yang sama.
+Metode
+Perubahan
+yang Diuji Konfigurasi Metrik Validasi*
+Selisih dari
+Baseline
+Logrank / fixed 75 Lebar 75 α=1,00%;
+∞=1
+TPR 21,28%; FPR
+1,44%
+∆TPR +1,20 pp;
+∆FPR +0,08 pp
+Logrank / fixed
+150
+Lebar 150 α=1,00%;
+∞=0
+TPR 23,36%; FPR
+1,44%
+∆TPR +3,28 pp;
+∆FPR +0,08 pp
+4
+
+Tabel 3: Sensitivitas jumlah dan lebar kelompok pada kumpu-
+lan berlabel yang sama.
+Metode
+Perubahan
+yang Diuji Konfigurasi Metrik Validasi*
+Selisih dari
+Baseline
+Logrank /
+balanced 4
+4 kelompok α=1,00%;
+∞=0
+TPR 23,68%; FPR
+1,52%
+∆TPR +3,60 pp;
+∆FPR +0,16 pp
+Logrank /
+balanced 5
+5 kelompok α=1,00%;
+∞=0
+TPR 22,72%; FPR
+1,44%
+∆TPR +2,64 pp;
+∆FPR +0,08 pp
+Logrank / fixed 75 Lebar 75 α=0,50%;
+∞=2
+TPR 13,92%; FPR
+0,64%
+∆TPR -0,08 pp;
+∆FPR -0,08 pp
+Logrank / fixed
+150
+Lebar 150 α=0,50%;
+∞=1
+TPR 14,88%; FPR
+0,72%
+∆TPR +0,88 pp;
+∆FPR 0,00 pp
+Logrank /
+balanced 4
+4 kelompok α=0,50%;
+∞=0
+TPR 18,40%; FPR
+0,64%
+∆TPR +4,40 pp;
+∆FPR -0,08 pp
+Logrank /
+balanced 5
+5 kelompok α=0,50%;
+∞=0
+TPR 16,80%; FPR
+0,56%
+∆TPR +2,80 pp;
+∆FPR -0,16 pp
+Likelihood / fixed
+75
+Lebar 75 α=1,00%;
+∞=1
+TPR 18,64%; FPR
+1,12%
+∆TPR +0,48 pp;
+∆FPR 0,00 pp
+Likelihood / fixed
+150
+Lebar 150 α=1,00%;
+∞=0
+TPR 21,92%; FPR
+1,20%
+∆TPR +3,76 pp;
+∆FPR +0,08 pp
+Likelihood /
+balanced 4
+4 kelompok α=1,00%;
+∞=0
+TPR 22,56%; FPR
+1,28%
+∆TPR +4,40 pp;
+∆FPR +0,16 pp
+Likelihood /
+balanced 5
+5 kelompok α=1,00%;
+∞=0
+TPR 21,28%; FPR
+0,96%
+∆TPR +3,12 pp;
+∆FPR -0,16 pp
+Likelihood / fixed
+75
+Lebar 75 α=0,50%;
+∞=2
+TPR 9,92%; FPR
+0,48%
+∆TPR +0,56 pp;
+∆FPR +0,08 pp
+Likelihood / fixed
+150
+Lebar 150 α=0,50%;
+∞=1
+TPR 10,72%; FPR
+0,64%
+∆TPR +1,36 pp;
+∆FPR +0,24 pp
+Likelihood /
+balanced 4
+4 kelompok α=0,50%;
+∞=0
+TPR 11,20%; FPR
+0,48%
+∆TPR +1,84 pp;
+∆FPR +0,08 pp
+Likelihood /
+balanced 5
+5 kelompok α=0,50%;
+∞=0
+TPR 15,12%; FPR
+0,48%
+∆TPR +5,76 pp;
+∆FPR +0,08 pp
+Pada Log-Rank danα = 0,5%, empat kelompok kuantil memperoleh TPR 18,40% dibanding
+14,00% pada fixed 100, sedangkan FPR berubah dari 0,72% menjadi 0,64%. Pada Likelihood dan
+α = 0,5%, lima kelompok kuantil memperoleh TPR 15,12% dibanding 9,36% pada fixed 100; FPR
+berubah dari 0,40% menjadi 0,48%. Keduanya merupakan temuan pada kumpulan yang telah
+dilihat, sehingga belum layak disebut perbaikan yang tergeneralisasi.
+Variasi yang tidak membaik juga muncul. Pada Log-Rankα = 0,5%, interval 75 token menurunkan
+TPR dari 14,00% menjadi 13,92%; jumlah kelompok dengan ambang∞ tetap dua. Interval 150
+token pada Likelihoodα = 0,5% menaikkan FPR dari 0,40% menjadi 0,64% dan masih menyisakan
+satu ambang∞. Padaα = 1%, empat kelompok kuantil menaikkan TPR tetapi juga menaikkan
+FPR untuk kedua detektor. Dengan demikian, jumlah kelompok yang lebih sedikit tidak otomatis
+lebih baik untuk semua kondisi.
+Enam kelompok kuantil tetap menjadi prototipe utama yang dapat dibandingkan paling langsung
+dengan baseline enam kelompok tetap. Empat dan lima kelompok merupakan kandidat sensitivitas
+untuk studi lanjut, bukan pengganti yang telah terpilih lewat validasi independen. Pemilihan
+parameter akhir memerlukan bagian validasi baru yang tidak berasal dari kumpulan yang sudah
+5
+
+dilaporkan, disertai pengujian pada data baru dengan pemisahan sumber/prompt bila metadata
+tersedia.
+3.3 Keberjalanan, kendala, dan keterbatasan
+Penugasan dibuka 24 November 2026 pukul 00.00 dan tenggat tahap ini 1 Desember 2026 pukul
+23.59. Cap waktu berkas di dalam arsip keluaran menunjukkan 1 Desember 2026 sekitar pukul
+13.27; arsip tersebut sudah memuat ambang, prediksi, dan ringkasan baseline fixed serta prototipe
+balanced. Jika 24 November dihitung sebagai awal minggu pertama, minggu ketiga dimulai 8
+Desember; dengan demikian, keluaran keduanya tercatat sebelum minggu ketiga dan sebelum
+tenggat tahap ini. Cap waktu arsip merupakan bukti hasil tersimpan, tetapi log historis awal
+penskoran dan sumber waktu yang terverifikasi secara independen tidak tersedia. Pada 8 Desember
+2026, kedua metode dihitung ulang melalui fungsi kalibrasi proyek dan seluruh delapan kombinasi
+cocok dengan keluaran terdahulu; empat variasi sensitivitas juga berjalan. Log serta hash input
+perhitungan ulang disimpan bersama hasil analisis.
+Penskoran Binoculars yang direncanakan tidak menghasilkan skor lengkap akibat kebutuhan
+memori dua model Falcon; cakupan hasil dibatasi ke Log-Rank dan Likelihood berbagi satu
+GPT-2 XL. Data juga dikurangi dari rencana 10.000 menjadi 5.000 teks untuk mengurangi waktu
+komputasi. Hanya satu seed dan satu pembagian yang terekam, sehingga variasi antarpembagian
+belum terukur. Pembagian desain/kalibrasi/test terpisah menurut ID dan menghindari teks yang
+sama persis, tetapi kedekatan sumber atau prompt belum dapat diaudit. Layanan Streamlit
+pada alamat localhost tidak terjangkau dari lingkungan analisis dan tidak menjadi sumber angka
+evaluasi.
+Hasilinimenunjukkanbahwapengelompokankuantildapatmenghindariambang ∞danmenaikkan
+TPR pada beberapa kondisi, sekaligus menegaskan adanya trade-off FPR. Kesimpulan yang lebih
+kuat memerlukan skor penuh dan metadata sumber, validasi independen untuk pemilihan jumlah
+kelompok, serta pengujian akhir baru yang belum digunakan dalam analisis.
+Lampiran A. Jejak perhitungan dan reproduksi
+Perintah semula untuk kalibrasi 5.000 teks, berdasarkan konfigurasi tersimpan:
+python -m mcpstudy.cli run \
+--input skor_MAGE_LM_5000.csv \
+--output-dir hasil_MAGE_LM_5000 \
+--detectors logrank,likelihood \
+--alphas 0.01,0.005 \
+--seeds 42 \
+--width 100 \
+--max-tokens 512 \
+--n-design 500 \
+--n-cal 2000 \
+--n-test-human 1250 \
+--n-test-ai 1250
+Analisis sensitivitas mengulang fungsi pembentukan batas, kuantil, dan prediksi dari proyek pada
+skor numerik yang tersimpan. Perintah, konfigurasi lengkap, pemeriksaan delapan kecocokan, dan
+tabel variasi dilampirkan dalam paket keluaran. Pembuatan ulang dari teks mentah memerlukan
+berkas teks dan skor lengkap beserta revisi dataset yang tepat; keduanya belum tersedia dalam
+bahan ini.
+6
+
+Paket kode dan hasil: Paket_Kode_Hasil_MCP_5000.zip, berisi README, requirements, kode
+baseline dan usulan, arsip hasil 5.000 teks, konfigurasi, log, serta perintah pengulangan. Repositori:
+https://github.com/luritif409/multiscale-conformal-prediction-ai-generated
+Daftar Pustaka
+Li, Y., Li, Q., Cui, L., Bi, W., Wang, Z., Wang, L., Yang, L., Shi, S., dan Zhang, Y. (2024).
+MAGE: Machine-generated Text Detection in the Wild. Proceedings of the 62nd Annual Meeting
+of the Association for Computational Linguistics (Volume 1: Long Papers), 36–53.https://acla
+nthology.org/2024.acl-long.3/ Dataset: https://huggingface.co/datasets/yaful/MAGE
+(revisi sumber yang tepat belum tercatat dalam artefak proyek).
+Zhu, X., Ren, Y., Cao, Y., Lin, X., Fang, F., dan Li, Y. (2025). Reliably Bounding False Positives:
+A Zero-Shot Machine-Generated Text Detection Framework via Multiscaled Conformal Prediction.
+Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume
+1: Long Papers), 12298–12319.https://aclanthology.org/2025.acl-long.601/
+7

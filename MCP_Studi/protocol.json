@@ -1,0 +1,47 @@
+{
+  "seed": 42,
+  "model": "gpt2-xl",
+  "revision": "15ea56dee5df4983c59b2538573817e1667135e2",
+  "input_sha256": {
+    "skor_MAGE_LM_5000.csv": "66aec15ab211d1e5539ec984419a8c5b6b44dc771f56dbd106e92489ef652226",
+    "teks_MAGE_asli_10000.csv": "cd42481fd7938daa0bfcf3e6cb8c7b5e7f298af135d2158991c86e38693d7d48"
+  },
+  "max_group_tokens": 512,
+  "alphas": [
+    0.01,
+    0.005
+  ],
+  "configurations": [
+    [
+      "full",
+      "fixed75"
+    ],
+    [
+      "full",
+      "fixed100"
+    ],
+    [
+      "full",
+      "fixed150"
+    ],
+    [
+      "full",
+      "quantile6"
+    ],
+    [
+      "adaptive",
+      "fixed100"
+    ],
+    [
+      "adaptive",
+      "quantile6"
+    ]
+  ],
+  "roles": {
+    "design_cal": "Original 500 design and 2000 calibration humans",
+    "historical": "Previously evaluated 1250 human and 1250 AI, exploratory",
+    "holdout": "The complement of the 5000-row cache within the parent test partition, 1250 human and 1250 AI. No earlier aggregate ran on these IDs in inspected artifacts."
+  },
+  "prefix": "min(L, ceil(sqrt(128*L))) where L is the 512-capped GPT-2 tokenizer length; natural causal prefix; L and m use separate fields",
+  "decision": "Human-only within-bin upper order statistic and strict >; insufficient bins use +infinity. Freeze thresholds before scoring held-out samples. Baseline fixed100/full. Report all configurations at both alphas."
+}
